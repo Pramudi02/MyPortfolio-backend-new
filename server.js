@@ -9,38 +9,38 @@ const PORT = process.env.PORT || 3000;
 
 // Middleware
 app.use(cors({
-  origin: process.env.FRONTEND_URL || '*',
-  credentials: true
+  origin: [
+    'https://portfolio990.web.app',
+    'https://portfolio990.firebaseapp.com',
+    'http://localhost:4200', 
+    'http://localhost:3000'  
+  ],
+  credentials: true,
+  methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+  allowedHeaders: ['Content-Type', 'Authorization']
 }));
 app.use(bodyParser.json());
 app.use(bodyParser.urlencoded({ extended: true }));
 
-// Validate required environment variables
-const requiredEnvVars = ['EMAIL_USER', 'EMAIL_PASS', 'EMAIL_FROM', 'EMAIL_TO'];
-const missingVars = requiredEnvVars.filter(varName => !process.env[varName]);
-
-if (missingVars.length > 0) {
-  console.error('Missing required environment variables:', missingVars);
-  console.error('Please set these variables in Railway.app dashboard');
-  process.exit(1);
-}
+// Health check endpoint
+app.get('/', (req, res) => {
+  res.json({ 
+    message: 'Portfolio Backend API is running',
+    timestamp: new Date().toISOString(),
+    endpoints: {
+      health: 'GET /',
+      sendEmail: 'POST /api/send-email'
+    }
+  });
+});
 
 // Create email transporter
 const transporter = nodemailer.createTransport({
   service: 'gmail',
   auth: {
-    user: process.env.EMAIL_USER,
-    pass: process.env.EMAIL_PASS
+    user: process.env.EMAIL_USER ,
+    pass: process.env.EMAIL_PASS 
   }
-});
-
-// Health check endpoint
-app.get('/health', (req, res) => {
-  res.status(200).json({ 
-    status: 'OK', 
-    timestamp: new Date().toISOString(),
-    environment: process.env.NODE_ENV || 'development'
-  });
 });
 
 // API endpoint to send email
